@@ -4,7 +4,7 @@
 
 The public GitHub Pages build uses the existing Next.js dashboard and a
 snapshot of 60 synthetic invoices. Search, filtering, pagination, charts,
-and the example chat run in the browser.
+and typed invoice questions run in the browser.
 
 To rebuild from the repository root, set `NEXT_PUBLIC_STATIC_DEMO=true`,
 `NEXT_PUBLIC_DEMO_MODE=true`, and `DEMO_BASE_PATH=/Analytics-Dashboard`.
@@ -16,8 +16,8 @@ Run `npm ci` and `npm run build -w web`. Publish the contents of
 
 The demo uses Vercel Hobby for the Next.js frontend, a Render Free web service
 for Express, and a dedicated Neon Free PostgreSQL database. The Python service
-is optional for local development. The public demo shows three labeled chat
-examples and uses synthetic invoices.
+is optional for local development. Demo mode answers supported typed
+questions from the synthetic invoice snapshot.
 
 1. In [Neon](https://console.neon.tech/), create a Free project and create a
    database named `invoice_demo`. In **Connect**, select that database, turn

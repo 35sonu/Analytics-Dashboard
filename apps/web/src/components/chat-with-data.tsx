@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { analyticsApi } from '@/lib/api';
+import { answerDemoQuestion } from '@/lib/demo-chat';
 import { Send, Loader2, Code, Table as TableIcon } from 'lucide-react';
 import {
   Table,
@@ -24,10 +25,10 @@ interface Message {
   error?: string;
 }
 
-const demoAnswers = [
-  { question: 'How many invoices are in the demo?', answer: 'The sample contains 60 invoices.' },
-  { question: 'What is the average invoice value?', answer: 'The average sample invoice is €1,237.50.' },
-  { question: 'How many invoices are overdue?', answer: '15 sample invoices are marked overdue.' },
+const demoQuestions = [
+  'How many invoices are overdue?',
+  'What is the total spend on software?',
+  'List the top 3 vendors by spend',
 ];
 
 export function ChatWithData() {
@@ -39,33 +40,59 @@ export function ChatWithData() {
 }
 
 function DemoChat() {
-  const [selected, setSelected] = useState<(typeof demoAnswers)[number]>();
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<{ question: string; answer: string }[]>([]);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Chat with Your Data</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Choose an example question to see a precomputed answer for the synthetic dataset.
+          Ask about invoice counts, amounts, vendors, or payment statuses. Answers are calculated from the demo dataset.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          {demoAnswers.map((example) => (
-            <Button
-              key={example.question}
-              variant="outline"
-              size="sm"
-              aria-pressed={selected === example}
-              className="h-auto whitespace-normal text-left"
-              onClick={() => setSelected(example)}
-            >
-              {example.question}
-            </Button>
+        <div role="log" aria-label="Chat history" className="space-y-3">
+          {messages.map(({ question, answer }, index) => (
+            <div key={index} className="space-y-2">
+              <p className="ml-auto w-fit rounded-lg bg-primary px-4 py-3 text-primary-foreground [overflow-wrap:anywhere]">
+                {question}
+              </p>
+              <p className="w-fit whitespace-pre-line rounded-lg bg-muted px-4 py-3">{answer}</p>
+            </div>
           ))}
         </div>
-        <div aria-live="polite">
-          {selected && <p className="rounded-lg bg-muted p-4">{selected.answer}</p>}
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const question = input.trim();
+            if (!question) return;
+            setMessages((previous) => [...previous, { question, answer: answerDemoQuestion(question) }]);
+            setInput('');
+          }}
+        >
+          <Input
+            aria-label="Ask about invoices"
+            placeholder="Type a question about invoices…"
+            value={input}
+            maxLength={240}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <Button type="submit" disabled={!input.trim()}>Send</Button>
+        </form>
+        <div className="flex flex-wrap gap-2" aria-label="Example questions">
+          {demoQuestions.map((question) => (
+            <Button
+              key={question}
+              variant="outline"
+              size="sm"
+              className="h-auto whitespace-normal text-left"
+              onClick={() => setInput(question)}
+            >
+              {question}
+            </Button>
+          ))}
         </div>
       </CardContent>
     </Card>

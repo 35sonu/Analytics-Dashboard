@@ -1,5 +1,6 @@
 const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
+const staticDemo = process.env.NEXT_PUBLIC_STATIC_DEMO === 'true';
 
 if (demoMode && process.env.VERCEL === '1' && !apiUrl?.startsWith('https://')) {
   throw new Error('Set NEXT_PUBLIC_API_URL to the deployed HTTPS API origin.');
@@ -20,4 +21,6 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = staticDemo
+  ? { output: 'export', basePath: process.env.DEMO_BASE_PATH || '', trailingSlash: true }
+  : nextConfig;

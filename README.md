@@ -4,6 +4,7 @@ A production-grade full-stack invoice analytics platform that transforms raw dat
 
 ## 🚀 Live Demo
 
+- **Live demo**: https://35sonu.github.io/Analytics-Dashboard/
 - **GitHub**: https://github.com/35sonu/Analytics-Dashboard
 
 ## ✨ Screenshots

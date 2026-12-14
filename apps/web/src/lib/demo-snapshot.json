@@ -1,0 +1,912 @@
+{
+  "stats": {
+    "totalSpend": 74250,
+    "totalInvoices": 60,
+    "documentsUploaded": 0,
+    "averageInvoiceValue": 1237.5
+  },
+  "invoiceTrends": [
+    {
+      "month": "2026-07",
+      "count": 11,
+      "total": 20350
+    },
+    {
+      "month": "2026-08",
+      "count": 11,
+      "total": 17325
+    },
+    {
+      "month": "2026-09",
+      "count": 11,
+      "total": 14300
+    },
+    {
+      "month": "2026-10",
+      "count": 12,
+      "total": 12150
+    },
+    {
+      "month": "2026-11",
+      "count": 11,
+      "total": 7975
+    },
+    {
+      "month": "2026-12",
+      "count": 4,
+      "total": 2150
+    }
+  ],
+  "vendors": [
+    {
+      "id": "demo-vendor-3",
+      "name": "Demo Cloud Services",
+      "total": 21400,
+      "invoiceCount": 16
+    },
+    {
+      "id": "demo-vendor-2",
+      "name": "Demo Office Supply",
+      "total": 19800,
+      "invoiceCount": 16
+    },
+    {
+      "id": "demo-vendor-1",
+      "name": "Demo Software Co.",
+      "total": 18200,
+      "invoiceCount": 16
+    },
+    {
+      "id": "demo-vendor-4",
+      "name": "Demo Equipment",
+      "total": 14850,
+      "invoiceCount": 12
+    }
+  ],
+  "categorySpend": [
+    {
+      "category": "Marketing",
+      "total": 13000
+    },
+    {
+      "category": "Services",
+      "total": 12250
+    },
+    {
+      "category": "Software",
+      "total": 11750
+    },
+    {
+      "category": "Hardware",
+      "total": 12000
+    },
+    {
+      "category": "Utilities",
+      "total": 12750
+    },
+    {
+      "category": "Supplies",
+      "total": 12500
+    }
+  ],
+  "cashOutflow": [
+    {
+      "week": "2026-12-20",
+      "total": 1725
+    },
+    {
+      "week": "2026-12-27",
+      "total": 2175
+    },
+    {
+      "week": "2027-01-03",
+      "total": 3600
+    },
+    {
+      "week": "2027-01-10",
+      "total": 3225
+    },
+    {
+      "week": "2027-01-17",
+      "total": 5000
+    },
+    {
+      "week": "2027-01-24",
+      "total": 4275
+    },
+    {
+      "week": "2027-01-31",
+      "total": 6400
+    },
+    {
+      "week": "2027-02-07",
+      "total": 5325
+    },
+    {
+      "week": "2027-02-14",
+      "total": 5775
+    }
+  ],
+  "invoices": [
+    {
+      "id": "cmxnclyhv00012i6ffdal97zu",
+      "invoiceNumber": "DEMO-001",
+      "invoiceDate": "2026-12-10T12:00:00.000Z",
+      "dueDate": "2026-12-12T12:00:00.000Z",
+      "totalAmount": 500,
+      "status": "paid",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyhw00032i6f8jf3u4ik",
+      "invoiceNumber": "DEMO-002",
+      "invoiceDate": "2026-12-08T12:00:00.000Z",
+      "dueDate": "2026-12-22T12:00:00.000Z",
+      "totalAmount": 525,
+      "status": "pending",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyhw00052i6fj3iqiie7",
+      "invoiceNumber": "DEMO-003",
+      "invoiceDate": "2026-12-05T12:00:00.000Z",
+      "dueDate": "2026-12-10T12:00:00.000Z",
+      "totalAmount": 550,
+      "status": "overdue",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyhx00072i6fq11j3m2e",
+      "invoiceNumber": "DEMO-004",
+      "invoiceDate": "2026-12-02T12:00:00.000Z",
+      "dueDate": "2026-12-24T12:00:00.000Z",
+      "totalAmount": 575,
+      "status": "partial",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyhx00092i6f2cmogwvs",
+      "invoiceNumber": "DEMO-005",
+      "invoiceDate": "2026-11-30T12:00:00.000Z",
+      "dueDate": "2026-12-08T12:00:00.000Z",
+      "totalAmount": 600,
+      "status": "paid",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyhz000b2i6fteq19jx2",
+      "invoiceNumber": "DEMO-006",
+      "invoiceDate": "2026-11-27T12:00:00.000Z",
+      "dueDate": "2026-12-26T12:00:00.000Z",
+      "totalAmount": 625,
+      "status": "pending",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi0000d2i6funrgjd09",
+      "invoiceNumber": "DEMO-007",
+      "invoiceDate": "2026-11-24T12:00:00.000Z",
+      "dueDate": "2026-12-06T12:00:00.000Z",
+      "totalAmount": 650,
+      "status": "overdue",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi0000f2i6fb1onl6ch",
+      "invoiceNumber": "DEMO-008",
+      "invoiceDate": "2026-11-22T12:00:00.000Z",
+      "dueDate": "2026-12-28T12:00:00.000Z",
+      "totalAmount": 675,
+      "status": "partial",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi1000h2i6f7uarhmyz",
+      "invoiceNumber": "DEMO-009",
+      "invoiceDate": "2026-11-19T12:00:00.000Z",
+      "dueDate": "2026-12-04T12:00:00.000Z",
+      "totalAmount": 700,
+      "status": "paid",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyi1000j2i6fdon85f20",
+      "invoiceNumber": "DEMO-010",
+      "invoiceDate": "2026-11-16T12:00:00.000Z",
+      "dueDate": "2026-12-30T12:00:00.000Z",
+      "totalAmount": 725,
+      "status": "pending",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyi2000l2i6fljbhkg1q",
+      "invoiceNumber": "DEMO-011",
+      "invoiceDate": "2026-11-13T12:00:00.000Z",
+      "dueDate": "2026-12-02T12:00:00.000Z",
+      "totalAmount": 750,
+      "status": "overdue",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyi2000n2i6fak14mb80",
+      "invoiceNumber": "DEMO-012",
+      "invoiceDate": "2026-11-11T12:00:00.000Z",
+      "dueDate": "2027-01-01T12:00:00.000Z",
+      "totalAmount": 775,
+      "status": "partial",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyi3000p2i6fchc2cauw",
+      "invoiceNumber": "DEMO-013",
+      "invoiceDate": "2026-11-08T12:00:00.000Z",
+      "dueDate": "2026-11-30T12:00:00.000Z",
+      "totalAmount": 800,
+      "status": "paid",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyi3000r2i6fb87uv9k9",
+      "invoiceNumber": "DEMO-014",
+      "invoiceDate": "2026-11-05T12:00:00.000Z",
+      "dueDate": "2027-01-03T12:00:00.000Z",
+      "totalAmount": 825,
+      "status": "pending",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyi4000t2i6frkmed7bn",
+      "invoiceNumber": "DEMO-015",
+      "invoiceDate": "2026-11-03T12:00:00.000Z",
+      "dueDate": "2026-11-28T12:00:00.000Z",
+      "totalAmount": 850,
+      "status": "overdue",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyi5000v2i6faer60cy5",
+      "invoiceNumber": "DEMO-016",
+      "invoiceDate": "2026-10-31T12:00:00.000Z",
+      "dueDate": "2027-01-05T12:00:00.000Z",
+      "totalAmount": 875,
+      "status": "partial",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyi6000x2i6fb0im7cso",
+      "invoiceNumber": "DEMO-017",
+      "invoiceDate": "2026-10-28T12:00:00.000Z",
+      "dueDate": "2026-11-26T12:00:00.000Z",
+      "totalAmount": 900,
+      "status": "paid",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyi6000z2i6fpm28kmb5",
+      "invoiceNumber": "DEMO-018",
+      "invoiceDate": "2026-10-26T12:00:00.000Z",
+      "dueDate": "2027-01-07T12:00:00.000Z",
+      "totalAmount": 925,
+      "status": "pending",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyi700112i6fsmrwv6te",
+      "invoiceNumber": "DEMO-019",
+      "invoiceDate": "2026-10-23T12:00:00.000Z",
+      "dueDate": "2026-11-24T12:00:00.000Z",
+      "totalAmount": 950,
+      "status": "overdue",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyi700132i6fpwvig5zh",
+      "invoiceNumber": "DEMO-020",
+      "invoiceDate": "2026-10-20T12:00:00.000Z",
+      "dueDate": "2027-01-09T12:00:00.000Z",
+      "totalAmount": 975,
+      "status": "partial",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyi800152i6ff3igv8qt",
+      "invoiceNumber": "DEMO-021",
+      "invoiceDate": "2026-10-17T12:00:00.000Z",
+      "dueDate": "2026-11-22T12:00:00.000Z",
+      "totalAmount": 1000,
+      "status": "paid",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi800172i6f4gnpe2rl",
+      "invoiceNumber": "DEMO-022",
+      "invoiceDate": "2026-10-15T12:00:00.000Z",
+      "dueDate": "2027-01-11T12:00:00.000Z",
+      "totalAmount": 1025,
+      "status": "pending",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi900192i6fb6ep97pm",
+      "invoiceNumber": "DEMO-023",
+      "invoiceDate": "2026-10-12T12:00:00.000Z",
+      "dueDate": "2026-11-20T12:00:00.000Z",
+      "totalAmount": 1050,
+      "status": "overdue",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyi9001b2i6f4uqkbx06",
+      "invoiceNumber": "DEMO-024",
+      "invoiceDate": "2026-10-09T12:00:00.000Z",
+      "dueDate": "2027-01-13T12:00:00.000Z",
+      "totalAmount": 1075,
+      "status": "partial",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyia001d2i6f03f3bz53",
+      "invoiceNumber": "DEMO-025",
+      "invoiceDate": "2026-10-07T12:00:00.000Z",
+      "dueDate": "2026-11-18T12:00:00.000Z",
+      "totalAmount": 1100,
+      "status": "paid",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyia001f2i6frm1qxsa0",
+      "invoiceNumber": "DEMO-026",
+      "invoiceDate": "2026-10-04T12:00:00.000Z",
+      "dueDate": "2027-01-15T12:00:00.000Z",
+      "totalAmount": 1125,
+      "status": "pending",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyib001h2i6fvq0arf7c",
+      "invoiceNumber": "DEMO-027",
+      "invoiceDate": "2026-10-01T12:00:00.000Z",
+      "dueDate": "2026-11-16T12:00:00.000Z",
+      "totalAmount": 1150,
+      "status": "overdue",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyic001j2i6fxiwk8aka",
+      "invoiceNumber": "DEMO-028",
+      "invoiceDate": "2026-09-29T12:00:00.000Z",
+      "dueDate": "2027-01-17T12:00:00.000Z",
+      "totalAmount": 1175,
+      "status": "partial",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyic001l2i6fpuswj78u",
+      "invoiceNumber": "DEMO-029",
+      "invoiceDate": "2026-09-26T12:00:00.000Z",
+      "dueDate": "2026-11-14T12:00:00.000Z",
+      "totalAmount": 1200,
+      "status": "paid",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyid001n2i6fln9fjwo7",
+      "invoiceNumber": "DEMO-030",
+      "invoiceDate": "2026-09-23T12:00:00.000Z",
+      "dueDate": "2027-01-19T12:00:00.000Z",
+      "totalAmount": 1225,
+      "status": "pending",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyid001p2i6fy9ub29w9",
+      "invoiceNumber": "DEMO-031",
+      "invoiceDate": "2026-09-20T12:00:00.000Z",
+      "dueDate": "2026-11-12T12:00:00.000Z",
+      "totalAmount": 1250,
+      "status": "overdue",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyie001r2i6fy7hvrwga",
+      "invoiceNumber": "DEMO-032",
+      "invoiceDate": "2026-09-18T12:00:00.000Z",
+      "dueDate": "2027-01-21T12:00:00.000Z",
+      "totalAmount": 1275,
+      "status": "partial",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyie001t2i6fyk55dl49",
+      "invoiceNumber": "DEMO-033",
+      "invoiceDate": "2026-09-15T12:00:00.000Z",
+      "dueDate": "2026-11-10T12:00:00.000Z",
+      "totalAmount": 1300,
+      "status": "paid",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyif001v2i6fi9s52m9e",
+      "invoiceNumber": "DEMO-034",
+      "invoiceDate": "2026-09-12T12:00:00.000Z",
+      "dueDate": "2027-01-23T12:00:00.000Z",
+      "totalAmount": 1325,
+      "status": "pending",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyif001x2i6ft0ppnezr",
+      "invoiceNumber": "DEMO-035",
+      "invoiceDate": "2026-09-10T12:00:00.000Z",
+      "dueDate": "2026-11-08T12:00:00.000Z",
+      "totalAmount": 1350,
+      "status": "overdue",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyig001z2i6f90xwvmos",
+      "invoiceNumber": "DEMO-036",
+      "invoiceDate": "2026-09-07T12:00:00.000Z",
+      "dueDate": "2027-01-25T12:00:00.000Z",
+      "totalAmount": 1375,
+      "status": "partial",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyig00212i6fyh5v5on3",
+      "invoiceNumber": "DEMO-037",
+      "invoiceDate": "2026-09-04T12:00:00.000Z",
+      "dueDate": "2026-11-06T12:00:00.000Z",
+      "totalAmount": 1400,
+      "status": "paid",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyih00232i6f53ltuoxk",
+      "invoiceNumber": "DEMO-038",
+      "invoiceDate": "2026-09-02T12:00:00.000Z",
+      "dueDate": "2027-01-27T12:00:00.000Z",
+      "totalAmount": 1425,
+      "status": "pending",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyih00252i6fstiwul68",
+      "invoiceNumber": "DEMO-039",
+      "invoiceDate": "2026-08-30T12:00:00.000Z",
+      "dueDate": "2026-11-04T12:00:00.000Z",
+      "totalAmount": 1450,
+      "status": "overdue",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyii00272i6f6zckrt0o",
+      "invoiceNumber": "DEMO-040",
+      "invoiceDate": "2026-08-27T12:00:00.000Z",
+      "dueDate": "2027-01-29T12:00:00.000Z",
+      "totalAmount": 1475,
+      "status": "partial",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyii00292i6feajmzcmb",
+      "invoiceNumber": "DEMO-041",
+      "invoiceDate": "2026-08-24T12:00:00.000Z",
+      "dueDate": "2026-11-02T12:00:00.000Z",
+      "totalAmount": 1500,
+      "status": "paid",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyij002b2i6frgsj7jvw",
+      "invoiceNumber": "DEMO-042",
+      "invoiceDate": "2026-08-22T12:00:00.000Z",
+      "dueDate": "2027-01-31T12:00:00.000Z",
+      "totalAmount": 1525,
+      "status": "pending",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyij002d2i6fnqxn2nec",
+      "invoiceNumber": "DEMO-043",
+      "invoiceDate": "2026-08-19T12:00:00.000Z",
+      "dueDate": "2026-10-31T12:00:00.000Z",
+      "totalAmount": 1550,
+      "status": "overdue",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyik002f2i6f8daivx58",
+      "invoiceNumber": "DEMO-044",
+      "invoiceDate": "2026-08-16T12:00:00.000Z",
+      "dueDate": "2027-02-02T12:00:00.000Z",
+      "totalAmount": 1575,
+      "status": "partial",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyil002h2i6fwlfrlt1o",
+      "invoiceNumber": "DEMO-045",
+      "invoiceDate": "2026-08-14T12:00:00.000Z",
+      "dueDate": "2026-10-29T12:00:00.000Z",
+      "totalAmount": 1600,
+      "status": "paid",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyil002j2i6fsf2gimhx",
+      "invoiceNumber": "DEMO-046",
+      "invoiceDate": "2026-08-11T12:00:00.000Z",
+      "dueDate": "2027-02-04T12:00:00.000Z",
+      "totalAmount": 1625,
+      "status": "pending",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyil002l2i6fbc3qg3p0",
+      "invoiceNumber": "DEMO-047",
+      "invoiceDate": "2026-08-08T12:00:00.000Z",
+      "dueDate": "2026-10-27T12:00:00.000Z",
+      "totalAmount": 1650,
+      "status": "overdue",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyim002n2i6fg00kebpv",
+      "invoiceNumber": "DEMO-048",
+      "invoiceDate": "2026-08-06T12:00:00.000Z",
+      "dueDate": "2027-02-06T12:00:00.000Z",
+      "totalAmount": 1675,
+      "status": "partial",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-4",
+        "name": "Demo Equipment"
+      }
+    },
+    {
+      "id": "cmxnclyim002p2i6facnxk73h",
+      "invoiceNumber": "DEMO-049",
+      "invoiceDate": "2026-08-03T12:00:00.000Z",
+      "dueDate": "2026-10-25T12:00:00.000Z",
+      "totalAmount": 1700,
+      "status": "paid",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyin002r2i6f4hlb1ezi",
+      "invoiceNumber": "DEMO-050",
+      "invoiceDate": "2026-07-31T12:00:00.000Z",
+      "dueDate": "2027-02-08T12:00:00.000Z",
+      "totalAmount": 1725,
+      "status": "pending",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyin002t2i6fva20jmyz",
+      "invoiceNumber": "DEMO-051",
+      "invoiceDate": "2026-07-28T12:00:00.000Z",
+      "dueDate": "2026-10-23T12:00:00.000Z",
+      "totalAmount": 1750,
+      "status": "overdue",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyio002v2i6f7c4ubqnt",
+      "invoiceNumber": "DEMO-052",
+      "invoiceDate": "2026-07-26T12:00:00.000Z",
+      "dueDate": "2027-02-10T12:00:00.000Z",
+      "totalAmount": 1775,
+      "status": "partial",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-1",
+        "name": "Demo Software Co."
+      }
+    },
+    {
+      "id": "cmxnclyio002x2i6ftv1onsoq",
+      "invoiceNumber": "DEMO-053",
+      "invoiceDate": "2026-07-23T12:00:00.000Z",
+      "dueDate": "2026-10-21T12:00:00.000Z",
+      "totalAmount": 1800,
+      "status": "paid",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyip002z2i6fafuilhk4",
+      "invoiceNumber": "DEMO-054",
+      "invoiceDate": "2026-07-20T12:00:00.000Z",
+      "dueDate": "2027-02-12T12:00:00.000Z",
+      "totalAmount": 1825,
+      "status": "pending",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyip00312i6fy1o1mvnr",
+      "invoiceNumber": "DEMO-055",
+      "invoiceDate": "2026-07-18T12:00:00.000Z",
+      "dueDate": "2026-10-19T12:00:00.000Z",
+      "totalAmount": 1850,
+      "status": "overdue",
+      "category": "Software",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyiq00332i6f0qstio55",
+      "invoiceNumber": "DEMO-056",
+      "invoiceDate": "2026-07-15T12:00:00.000Z",
+      "dueDate": "2027-02-14T12:00:00.000Z",
+      "totalAmount": 1875,
+      "status": "partial",
+      "category": "Hardware",
+      "vendor": {
+        "id": "demo-vendor-2",
+        "name": "Demo Office Supply"
+      }
+    },
+    {
+      "id": "cmxnclyiq00352i6fenzx9aac",
+      "invoiceNumber": "DEMO-057",
+      "invoiceDate": "2026-07-12T12:00:00.000Z",
+      "dueDate": "2026-10-17T12:00:00.000Z",
+      "totalAmount": 1900,
+      "status": "paid",
+      "category": "Services",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyir00372i6facybi2ih",
+      "invoiceNumber": "DEMO-058",
+      "invoiceDate": "2026-07-10T12:00:00.000Z",
+      "dueDate": "2027-02-16T12:00:00.000Z",
+      "totalAmount": 1925,
+      "status": "pending",
+      "category": "Supplies",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyir00392i6f1j2ffm00",
+      "invoiceNumber": "DEMO-059",
+      "invoiceDate": "2026-07-07T12:00:00.000Z",
+      "dueDate": "2026-10-15T12:00:00.000Z",
+      "totalAmount": 1950,
+      "status": "overdue",
+      "category": "Utilities",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    },
+    {
+      "id": "cmxnclyis003b2i6fzt930pwe",
+      "invoiceNumber": "DEMO-060",
+      "invoiceDate": "2026-07-04T12:00:00.000Z",
+      "dueDate": "2027-02-18T12:00:00.000Z",
+      "totalAmount": 1975,
+      "status": "partial",
+      "category": "Marketing",
+      "vendor": {
+        "id": "demo-vendor-3",
+        "name": "Demo Cloud Services"
+      }
+    }
+  ]
+}

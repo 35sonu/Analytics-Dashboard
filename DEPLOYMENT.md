@@ -1,5 +1,17 @@
 # Deployment Guide
 
+## GitHub Pages
+
+The public GitHub Pages build uses the existing Next.js dashboard and a
+snapshot of 60 synthetic invoices. Search, filtering, pagination, charts,
+and the example chat run in the browser.
+
+To rebuild from the repository root, set `NEXT_PUBLIC_STATIC_DEMO=true`,
+`NEXT_PUBLIC_DEMO_MODE=true`, and `DEMO_BASE_PATH=/Analytics-Dashboard`.
+Run `npm ci` and `npm run build -w web`. Publish the contents of
+`apps/web/out` to the root of the `gh-pages` branch with an empty
+`.nojekyll` file next to `index.html`.
+
 ## Public resume demo
 
 The demo uses Vercel Hobby for the Next.js frontend, a Render Free web service

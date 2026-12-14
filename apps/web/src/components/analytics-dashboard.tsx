@@ -18,6 +18,8 @@ export function AnalyticsDashboard() {
   const [categorySpend, setCategorySpend] = useState<CategorySpend[]>([]);
   const [cashOutflow, setCashOutflow] = useState<CashOutflow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
   useEffect(() => {
     loadData();
@@ -26,6 +28,7 @@ export function AnalyticsDashboard() {
   const loadData = async () => {
     try {
       setLoading(true);
+      setFailed(false);
       const [statsData, trendsData, vendorsData, categoryData, cashData] = await Promise.all([
         analyticsApi.getStats(),
         analyticsApi.getInvoiceTrends(),
@@ -41,6 +44,7 @@ export function AnalyticsDashboard() {
       setCashOutflow(cashData);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -54,6 +58,15 @@ export function AnalyticsDashboard() {
     );
   }
 
+  if (failed) {
+    return (
+      <div className="p-8 space-y-3" role="alert">
+        <p>The dashboard data is unavailable. The API may still be starting.</p>
+        <button className="underline" onClick={loadData}>Retry</button>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white">
       <header className="border-b border-gray-200 px-8 py-6">
@@ -62,14 +75,14 @@ export function AnalyticsDashboard() {
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
             <div className="text-right">
-              <p className="text-sm font-semibold">Sonu Kumar</p>
-              <p className="text-xs text-gray-500">Admin</p>
+              <p className="text-sm font-semibold">{demoMode ? 'Public demo' : 'Sonu Kumar'}</p>
+              <p className="text-xs text-gray-500">{demoMode ? 'Read-only' : 'Admin'}</p>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="p-8 space-y-6">
+      <div className="p-4 md:p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="border-gray-200">
             <CardContent className="p-6">
@@ -80,9 +93,9 @@ export function AnalyticsDashboard() {
                   <div className="text-2xl font-bold text-gray-900">
                     € {formatNumber(stats?.totalSpend || 0)}
                   </div>
-                  <p className="text-xs text-green-600 mt-2">
+                  {!demoMode && <p className="text-xs text-green-600 mt-2">
                     +8.2% from last month
-                  </p>
+                  </p>}
                 </div>
                 <div className="w-16 h-12">
                   <svg viewBox="0 0 60 40" className="w-full h-full">
@@ -106,9 +119,9 @@ export function AnalyticsDashboard() {
                   <div className="text-2xl font-bold text-gray-900">
                     {formatNumber(stats?.totalInvoices || 0)}
                   </div>
-                  <p className="text-xs text-green-600 mt-2">
+                  {!demoMode && <p className="text-xs text-green-600 mt-2">
                     +8.2% from last month
-                  </p>
+                  </p>}
                 </div>
                 <div className="w-16 h-12">
                   <svg viewBox="0 0 60 40" className="w-full h-full">
@@ -133,9 +146,9 @@ export function AnalyticsDashboard() {
                   <div className="text-2xl font-bold text-gray-900">
                     {formatNumber(stats?.documentsUploaded || 0)}
                   </div>
-                  <p className="text-xs text-red-600 mt-2">
+                  {!demoMode && <p className="text-xs text-red-600 mt-2">
                     8 less from last month
-                  </p>
+                  </p>}
                 </div>
                 <div className="w-16 h-12">
                   <svg viewBox="0 0 60 40" className="w-full h-full">
@@ -159,9 +172,9 @@ export function AnalyticsDashboard() {
                   <div className="text-2xl font-bold text-gray-900">
                     € {formatNumber(stats?.averageInvoiceValue || 0)}
                   </div>
-                  <p className="text-xs text-green-600 mt-2">
+                  {!demoMode && <p className="text-xs text-green-600 mt-2">
                     +8.2% from last month
-                  </p>
+                  </p>}
                 </div>
                 <div className="w-16 h-12">
                   <svg viewBox="0 0 60 40" className="w-full h-full">
@@ -182,7 +195,7 @@ export function AnalyticsDashboard() {
           <Card className="border-gray-200">
             <CardHeader>
               <CardTitle className="text-lg font-semibold">Invoice Volume + Value Trend</CardTitle>
-              <p className="text-sm text-gray-500">Invoice count and total spend over 12 months.</p>
+              <p className="text-sm text-gray-500">Invoice count and total spend over the last six months.</p>
             </CardHeader>
             <CardContent>
               <InvoiceTrendsChart data={invoiceTrends} />

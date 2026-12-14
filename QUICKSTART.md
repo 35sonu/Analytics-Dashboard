@@ -4,7 +4,7 @@ Get the Analytics Dashboard running in 5 minutes!
 
 ## Prerequisites
 
-- ✅ Node.js 18+ ([Download](https://nodejs.org))
+- ✅ Node.js 20.9+ ([Download](https://nodejs.org))
 - ✅ Python 3.11+ ([Download](https://python.org))
 - ✅ PostgreSQL or Docker ([Docker Download](https://docker.com))
 - ✅ Groq API Key ([Get Free Key](https://console.groq.com))

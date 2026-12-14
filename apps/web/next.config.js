@@ -1,3 +1,10 @@
+const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
+
+if (demoMode && process.env.VERCEL === '1' && !apiUrl?.startsWith('https://')) {
+  throw new Error('Set NEXT_PUBLIC_API_URL to the deployed HTTPS API origin.');
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -7,9 +14,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: process.env.NEXT_PUBLIC_API_BASE_URL
-          ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/:path*`
-          : 'http://localhost:3001/api/:path*',
+        destination: (apiUrl || 'http://localhost:3001').replace(/\/$/, '') + '/api/:path*',
       },
     ];
   },

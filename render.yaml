@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: invoice-analytics-demo-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w api
+    startCommand: npm run start:demo -w api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: DEMO_MODE
+        value: 'true'
+      - key: DATABASE_URL
+        sync: false

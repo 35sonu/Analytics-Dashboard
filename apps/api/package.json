@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc && npx prisma generate",
+    "build": "prisma generate && tsc",
+    "start:demo": "npm run db:seed:demo -- --prepare && npm start",
+    "db:seed:demo": "node dist/scripts/seed-demo.js",
     "start": "node dist/index.js",
     "vercel-build": "npx prisma generate && npx prisma db push && tsc",
     "lint": "eslint src/**/*.ts",

@@ -8,7 +8,7 @@ import type {
   InvoicesResponse,
 } from '@/types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 const VANNA_URL = process.env.NEXT_PUBLIC_VANNA_URL || 'http://localhost:8000';
 
 const api = axios.create({
@@ -62,8 +62,8 @@ export const analyticsApi = {
     status?: string;
     page?: number;
     limit?: number;
-  }): Promise<InvoicesResponse> => {
-    const { data } = await api.get('/api/invoices', { params });
+  }, signal?: AbortSignal): Promise<InvoicesResponse> => {
+    const { data } = await api.get('/api/invoices', { params, signal });
     return data;
   },
 

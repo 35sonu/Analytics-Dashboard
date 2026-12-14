@@ -30,7 +30,9 @@ app.use('/api/invoice-trends', trendsRouter);
 app.use('/api/vendors', vendorsRouter);
 app.use('/api/category-spend', trendsRouter);
 app.use('/api/cash-outflow', trendsRouter);
-app.use('/api/chat-with-data', chatRouter);
+if (process.env.DEMO_MODE !== 'true') {
+  app.use('/api/chat-with-data', chatRouter);
+}
 
 // Error handling
 app.use((err: Error, _req: Request, res: Response, _next: any) => {

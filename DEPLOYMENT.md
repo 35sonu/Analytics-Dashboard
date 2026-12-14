@@ -1,5 +1,46 @@
 # Deployment Guide
 
+## Public resume demo
+
+The demo uses Vercel Hobby for the Next.js frontend, a Render Free web service
+for Express, and a dedicated Neon Free PostgreSQL database. The Python service
+is optional for local development. The public demo shows three labeled chat
+examples and uses synthetic invoices.
+
+1. In [Neon](https://console.neon.tech/), create a Free project and create a
+   database named `invoice_demo`. In **Connect**, select that database, turn
+   off connection pooling, and copy the connection string with SSL enabled.
+2. In [Render](https://dashboard.render.com/), select **New → Blueprint**,
+   connect `35sonu/Analytics-Dashboard`, and select the branch containing
+   `render.yaml`. Enter the Neon connection string in the `DATABASE_URL`
+   environment field and deploy the Free API. The Blueprint runs Prisma
+   schema setup and the synthetic seed before starting Express. Check
+   `/health` and `/api/stats` on the service’s HTTPS URL.
+3. In [Vercel](https://vercel.com/new), import the repo into a Hobby project.
+   Select **Next.js**, set **Root Directory** to `apps/web`, allow files
+   outside that root so the workspace lockfile is available, and select
+   Node.js 22. Use the default install and build commands. Set
+   `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_API_URL` to the Render HTTPS
+   origin without a trailing slash or `/api`. Set the branch containing the
+   demo changes as the Production Branch, deploy, and use the stable project
+   domain shown under **Settings → Domains**. Confirm that production is
+   publicly accessible in a signed-out browser.
+
+The free API may take about a minute to wake after 15 minutes of inactivity.
+The dashboard offers a retry if a request fails during wake-up. See
+[Render Free limits](https://render.com/docs/free) and
+[Neon Free limits](https://neon.com/pricing).
+
+For local verification, create an empty local `invoice_demo` PostgreSQL
+database. Set `DATABASE_URL` to its connection string and `DEMO_MODE=true`,
+then run `npm ci`, `npm run build -w api`, and
+`npm run start:demo -w api` from the repository root. In a second terminal,
+set `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_API_URL=http://localhost:3001`,
+then run `npm run build -w web` followed by `npm run start -w web`.
+
+---
+
+
 ## Prerequisites
 - Vercel account (free): https://vercel.com
 - Render account (free): https://render.com

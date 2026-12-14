@@ -23,10 +23,9 @@ export function InvoiceTrendsChart({ data }: Props) {
         <YAxis yAxisId="left" />
         <YAxis yAxisId="right" orientation="right" />
         <Tooltip
-          formatter={(value: any, name: string) => {
-            if (name === 'total') return formatCurrency(value);
-            return value;
-          }}
+          formatter={(value, name) =>
+            name === 'Total Value' && typeof value === 'number' ? formatCurrency(value) : value
+          }
         />
         <Legend />
         <Line

@@ -65,7 +65,7 @@ Comprehensive invoice tracking with search, sort, and filter capabilities.
 - **API**: Express.js
 - **ORM**: Prisma
 - **Validation**: Zod
-- **Runtime**: Node.js 18+
+- **Runtime**: Node.js 20.9+
 - **Database**: PostgreSQL (Supabase)
 
 ### AI/ML
@@ -111,7 +111,7 @@ Comprehensive invoice tracking with search, sort, and filter capabilities.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - Python 3.11+
 - PostgreSQL 15+ (or Supabase account)
 - Groq API Key (free at https://console.groq.com)

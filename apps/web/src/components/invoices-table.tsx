@@ -19,30 +19,40 @@ import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 export function InvoicesTable() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadInvoices();
-  }, [page, search]);
-
-  const loadInvoices = async () => {
-    try {
-      setLoading(true);
-      const response = await analyticsApi.getInvoices({
-        search: search || undefined,
-        page,
-        limit: 10,
-      });
-      setInvoices(response.data);
-      setTotalPages(response.totalPages);
-    } catch (error) {
-      console.error('Error loading invoices:', error);
-    } finally {
-      setLoading(false);
+    const request = new AbortController();
+    async function loadInvoices() {
+      try {
+        setLoading(true);
+        const response = await analyticsApi.getInvoices({
+          search: search || undefined,
+          status: status || undefined,
+          page,
+          limit: 10,
+        }, request.signal);
+        if (!request.signal.aborted) {
+          setInvoices(response.data);
+          setTotalPages(Math.max(1, response.totalPages));
+        }
+      } catch (error) {
+        if (!request.signal.aborted) {
+          console.error('Error loading invoices:', error);
+        }
+      } finally {
+        if (!request.signal.aborted) {
+          setLoading(false);
+        }
+      }
     }
-  };
+
+    void loadInvoices();
+    return () => request.abort();
+  }, [page, search, status]);
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -67,16 +77,32 @@ export function InvoicesTable() {
   return (
     <div className="space-y-4">
       {/* Search */}
-      <div className="flex items-center space-x-2">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-48 flex-1 max-w-sm">
           <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by invoice number or vendor..."
+            aria-label="Search invoices"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-8"
           />
         </div>
+        <select
+          aria-label="Invoice status"
+          value={status}
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All statuses</option>
+          <option value="paid">Paid</option>
+          <option value="pending">Pending</option>
+          <option value="overdue">Overdue</option>
+          <option value="partial">Partial</option>
+        </select>
       </div>
 
       {/* Table */}
@@ -150,7 +176,7 @@ export function InvoicesTable() {
             variant="outline"
             size="sm"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
+            disabled={page >= totalPages}
           >
             Next
             <ChevronRight className="h-4 w-4" />

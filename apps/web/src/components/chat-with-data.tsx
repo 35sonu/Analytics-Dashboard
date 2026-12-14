@@ -24,7 +24,55 @@ interface Message {
   error?: string;
 }
 
+const demoAnswers = [
+  { question: 'How many invoices are in the demo?', answer: 'The sample contains 60 invoices.' },
+  { question: 'What is the average invoice value?', answer: 'The average sample invoice is €1,237.50.' },
+  { question: 'How many invoices are overdue?', answer: '15 sample invoices are marked overdue.' },
+];
+
 export function ChatWithData() {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
+    return <DemoChat />;
+  }
+
+  return <LiveChat />;
+}
+
+function DemoChat() {
+  const [selected, setSelected] = useState<(typeof demoAnswers)[number]>();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Chat with Your Data</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Choose an example question to see a precomputed answer for the synthetic dataset.
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {demoAnswers.map((example) => (
+            <Button
+              key={example.question}
+              variant="outline"
+              size="sm"
+              aria-pressed={selected === example}
+              className="h-auto whitespace-normal text-left"
+              onClick={() => setSelected(example)}
+            >
+              {example.question}
+            </Button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {selected && <p className="rounded-lg bg-muted p-4">{selected.answer}</p>}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function LiveChat() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',

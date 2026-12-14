@@ -1,4 +1,4 @@
-import express, { Router } from 'express';
+﻿import express, { Router } from 'express';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Prisma } from '@prisma/client';
@@ -276,7 +276,7 @@ const describeAmount = (currency: string | null, amount: string) =>
 workspace.post('/chat', handle(async (req, res) => {
   const parsed = z.object({ question: field(300), vendor: field(120).optional() }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Enter a question of up to 300 characters.' });
-  const userId: string = res.locals.userId;
+  const userId: string = await analyticsUser(res.locals.userId, req.query.dataset);
   const query = parsed.data.question.toLowerCase();
   const spend = /\b(spend|spent|total|amount)\b/.test(query);
   const ranked = /\b(top|highest|largest|most)\b/.test(query) && /\b(vendors?|products?|items?|cit(y|ies))\b/.test(query);

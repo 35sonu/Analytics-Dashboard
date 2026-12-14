@@ -84,8 +84,8 @@ export function WorkspaceUploads() {
         <CardHeader><CardTitle>Upload Invoice</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
-            <label className="min-w-0 flex-1 text-sm">Invoice file (PDF, JPG, PNG, up to 4 MB)
-              <Input type="file" name="invoice" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required />
+            <label className="min-w-0 flex-1 text-sm">Invoice file (CSV, PDF, JPG, PNG, up to 4 MB)
+              <Input type="file" name="invoice" accept=".csv,.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,text/csv" required />
             </label>
             <Button type="submit" disabled={Boolean(busy)}>Upload</Button>
           </form>

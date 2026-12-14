@@ -77,9 +77,6 @@ export async function workspaceRequest<T>(path: string, init?: RequestInit): Pro
   const data = response.headers.get('content-type')?.includes('application/json')
     ? await response.json() : undefined;
   if (!response.ok) {
-    if (response.status === 401 && path !== '/session' && path !== '/login') {
-      window.dispatchEvent(new Event('invoice-session-expired'));
-    }
     throw new WorkspaceError(response.status, data?.error || 'The request failed. Try again.', data?.existingId);
   }
   if (data === undefined) throw new Error('The workspace API returned an unexpected response.');
@@ -88,4 +85,12 @@ export async function workspaceRequest<T>(path: string, init?: RequestInit): Pro
 
 export function jsonRequest(body: unknown, method = 'POST'): RequestInit {
   return { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+let opening: Promise<void> | undefined;
+export function openWorkspace() {
+  opening ??= workspaceRequest<void>('/guest', { method: 'POST' }).finally(() => {
+    opening = undefined;
+  });
+  return opening;
 }

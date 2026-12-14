@@ -1,9 +1,8 @@
 # Deployment Guide
 
-## Private invoice workspace
+## Invoice workspace
 
-Use a dedicated PostgreSQL database. It holds account credentials as salted
-password hashes, sessions, view settings, and private document bytes. Deleting
+Use a dedicated PostgreSQL database. It holds browser sessions, view settings, and private document bytes. Deleting
 an upload removes the document and its invoice in the same database operation.
 There is no public bucket or document URL.
 
@@ -19,7 +18,7 @@ up to ten pages and scanned PDF OCR reads up to three pages.
    `npm run start -w api`. The API defaults to port 3001.
 2. In a second terminal, set `NEXT_PUBLIC_WORKSPACE_MODE=true` and
    `WORKSPACE_API_URL=http://localhost:3001`, then run `npm run dev -w web`.
-   Open `http://localhost:3000` and create an account. Keep static/demo flags
+   Open `http://localhost:3000` to start a browser workspace. Keep static/demo flags
    unset for the private frontend.
 
 For HTTPS hosting, create a private-workspace PostgreSQL database on Neon
@@ -34,11 +33,9 @@ Node.js 22 and include files outside the root directory for the workspace
 lockfile. Set `NEXT_PUBLIC_WORKSPACE_MODE=true` and `WORKSPACE_API_URL` to
 the Render API's HTTPS origin. The Next.js rewrite keeps browser requests
 and the HTTP-only session cookie on the frontend origin. Configure the same
-exact frontend origin in the API before testing sign-in.
+exact frontend origin in the API before testing uploads.
 
-This workspace supports local accounts and has no email verification or
-self-service password reset. Review backup and recovery settings before using
-it with real business documents. The public GitHub Pages preview continues
+The dashboard opens without sign-in. A browser cookie restores the same workspace on that browser. Clearing the cookie starts a fresh workspace. CSV uploads support one invoice per file, with repeated rows for its line items or a two-column field/value layout. The public GitHub Pages preview continues
 to use synthetic data. Its deployment steps are below.
 
 ## GitHub Pages

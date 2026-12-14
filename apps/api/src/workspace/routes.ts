@@ -68,15 +68,15 @@ workspace.get('/invoices', handle(async (_req, res) => {
 }));
 
 workspace.post('/invoices', express.raw({ type: 'application/octet-stream', limit: '4mb' }), handle(async (req, res) => {
-  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Choose a PDF, JPG, or PNG file.' });
-  const mediaType = documentType(req.body);
-  if (!mediaType) return res.status(415).json({ error: 'The file is not a supported PDF, JPG, or PNG document.' });
+  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Choose a CSV, PDF, JPG, or PNG file.' });
   let fileName: string;
   try {
     fileName = decodeURIComponent(req.get('x-invoice-filename') || 'invoice').replace(/[\u0000-\u001f\u007f\\/]/g, '_').slice(0, 160);
   } catch {
     return res.status(400).json({ error: 'The file name is invalid.' });
   }
+  const mediaType = documentType(req.body, fileName);
+  if (!mediaType) return res.status(415).json({ error: 'Choose a UTF-8 CSV, PDF, JPG, or PNG file.' });
   const userId: string = res.locals.userId;
   if (activeExtractions >= 3) return res.status(503).json({ error: 'Document processing is busy. Try again shortly.' });
   let id: string;

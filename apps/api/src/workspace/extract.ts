@@ -1,3 +1,4 @@
+import { extractCsvInvoice, readCsv } from './csv';
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,12 +8,13 @@ import { promisify } from 'node:util';
 const exec = promisify(execFile);
 const options = { timeout: 15000, maxBuffer: 512 * 1024, windowsHide: true };
 
-export function documentType(bytes: Buffer) {
+export function documentType(bytes: Buffer, fileName: string) {
   if (bytes.subarray(0, 5).toString() === '%PDF-' && bytes.subarray(-4096).includes('%%EOF')) return 'application/pdf';
   if (bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) &&
       bytes.subarray(12, 16).toString() === 'IHDR' && bytes.subarray(-8, -4).toString() === 'IEND') return 'image/png';
   if (bytes.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')) &&
       bytes.subarray(-2).equals(Buffer.from('ffd9', 'hex'))) return 'image/jpeg';
+  if (/\.csv$/i.test(fileName) && readCsv(bytes)) return 'text/csv';
   return null;
 }
 
@@ -24,6 +26,7 @@ function amount(text: string, label: string) {
 }
 
 export async function extractInvoice(bytes: Buffer, mediaType: string) {
+  if (mediaType === 'text/csv') return extractCsvInvoice(bytes);
   const directory = await mkdtemp(join(tmpdir(), 'invoice-extract-'));
   try {
     const file = join(directory, 'invoice' + (mediaType === 'application/pdf' ? '.pdf' : mediaType === 'image/png' ? '.png' : '.jpg'));

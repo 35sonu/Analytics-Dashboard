@@ -100,6 +100,7 @@ export function Workspace() {
     setError('');
     try {
       setUser(await workspaceRequest(register ? '/register' : '/login', jsonRequest({ email, password })));
+      setRegister(false);
     } catch (error) {
       setError((error as Error).message);
     } finally {

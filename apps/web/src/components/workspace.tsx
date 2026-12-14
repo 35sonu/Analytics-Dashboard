@@ -42,7 +42,7 @@ function WorkspaceChat() {
     <Card>
       <CardHeader>
         <CardTitle>Chat with Data</CardTitle>
-        <p className="text-sm text-muted-foreground">Ask about overdue invoices, invoice counts, vendor spend, or the last quarter. Include the vendor name for vendor-specific questions.</p>
+        <p className="text-sm text-muted-foreground">Ask about invoice counts, total amount, products, cities, or overdue invoices.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         <div role="log" aria-label="Chat history" className="space-y-4">
@@ -56,7 +56,7 @@ function WorkspaceChat() {
                     <p className="text-sm font-medium">Showing {reply.evidence.length} of {reply.totalMatches} matching invoices</p>
                     <ul className="list-disc pl-5 text-sm">
                       {reply.evidence.map((row, index) => (
-                        <li key={index}>{row.invoiceNo} · {row.vendor} · {row.invoiceDate.slice(0, 10)} · {row.currency} {row.total}</li>
+                        <li key={index}>{row.invoiceNo} · {row.vendor} · {row.invoiceDate.slice(0, 10)} · {row.currency === 'XXX' ? row.total : row.currency + ' ' + row.total}</li>
                       ))}
                     </ul>
                   </div>
@@ -67,7 +67,7 @@ function WorkspaceChat() {
         </div>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <form className="flex gap-2" onSubmit={send}>
-          <Input aria-label="Ask about invoices" placeholder="Which invoices are overdue?" value={input} maxLength={300}
+          <Input aria-label="Ask about invoices" placeholder="How many invoice rows are there?" value={input} maxLength={300}
             onChange={(event) => setInput(event.target.value)} disabled={busy} />
           <Button type="submit" disabled={busy || !input.trim()}>{busy ? 'Searching…' : 'Send'}</Button>
         </form>
@@ -78,6 +78,7 @@ function WorkspaceChat() {
 
 export function Workspace() {
   const [tab, setTab] = useState<'dashboard' | 'uploads' | 'chat'>('dashboard');
+  const [importedCount, setImportedCount] = useState<number>();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
 
@@ -119,7 +120,13 @@ export function Workspace() {
         </nav>
       </aside>
       <section className="min-w-0 flex-1 p-4 md:p-8">
-        {tab === 'uploads' && <WorkspaceUploads />}
+        {tab === 'uploads' && <WorkspaceUploads onImport={(count) => { setImportedCount(count); setTab('dashboard'); }} />}
+        {tab === 'dashboard' && importedCount !== undefined && (
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <p role="status">{importedCount.toLocaleString()} invoice rows imported.</p>
+            <Button variant="outline" onClick={() => setTab('chat')}>Chat with Data</Button>
+          </div>
+        )}
         {tab === 'dashboard' && <WorkspaceDashboard onUpload={() => setTab('uploads')} />}
         {tab === 'chat' && <WorkspaceChat />}
       </section>

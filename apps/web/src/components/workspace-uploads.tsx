@@ -6,10 +6,10 @@ import { Input } from './ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { jsonRequest, workspaceRequest, WorkspaceError, type Draft, type LineItem, type Upload } from '@/lib/workspace';
 
-const labels = { processing: 'Processing', review: 'Needs review', failed: 'Manual review needed', confirmed: 'Confirmed' };
+const labels = { processing: 'Processing', review: 'Needs review', failed: 'Manual review needed', confirmed: 'Confirmed', imported: 'Imported' };
 const moneyValue = (value: FormDataEntryValue | null) => value === '' || value === null ? null : Number(value);
 
-export function WorkspaceUploads() {
+export function WorkspaceUploads({ onImport }: { onImport: (count: number) => void }) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [selected, setSelected] = useState<Upload>();
   const [busy, setBusy] = useState('');
@@ -41,14 +41,18 @@ export function WorkspaceUploads() {
     setBusy('Processing upload…');
     setError('');
     try {
-      const row = await workspaceRequest<Upload>('/invoices', {
+      const row = await workspaceRequest<Upload | { stage: 'imported'; importedCount: number }>('/invoices', {
         method: 'POST',
         headers: { 'content-type': 'application/octet-stream', 'x-invoice-filename': encodeURIComponent(file.name) },
         body: file,
       });
+      form.reset();
+      if ('importedCount' in row) {
+        onImport(row.importedCount);
+        return;
+      }
       await refresh();
       setSelected(row);
-      form.reset();
     } catch (error) {
       setError((error as Error).message);
       if (error instanceof WorkspaceError && error.existingId) {
@@ -60,7 +64,7 @@ export function WorkspaceUploads() {
   }
 
   async function changeUpload(row: Upload, action: 'retry' | 'delete') {
-    if (action === 'delete' && !window.confirm('Delete this invoice and its uploaded document?')) return;
+    if (action === 'delete' && !window.confirm('Delete this file and its invoice data?')) return;
     setBusy(action === 'retry' ? 'Processing upload…' : 'Deleting invoice…');
     setError('');
     try {
@@ -89,6 +93,7 @@ export function WorkspaceUploads() {
             </label>
             <Button type="submit" disabled={Boolean(busy)}>Upload</Button>
           </form>
+          <p className="text-sm text-muted-foreground">CSV files import directly into the dashboard.</p>
           {busy && <p role="status">{busy}</p>}
           {error && <p role="alert" className="text-red-700">{error}</p>}
         </CardContent>
@@ -106,13 +111,13 @@ export function WorkspaceUploads() {
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div className="min-w-0 break-all">
                   <p className="font-medium">{row.fileName}</p>
-                  <p className="text-sm text-muted-foreground">{labels[row.stage]} · {row.createdAt.slice(0, 10)}</p>
+                  <p className="text-sm text-muted-foreground">{row.stage === 'imported' ? (row._count?.imported || 0).toLocaleString() + ' rows imported' : /\.csv$/i.test(row.fileName) ? 'Upload again to import' : labels[row.stage]} · {row.createdAt.slice(0, 10)}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {row.stage !== 'processing' && <Button size="sm" variant="outline" onClick={() => setSelected(row)}>
+                  {row.stage !== 'processing' && !/\.csv$/i.test(row.fileName) && <Button size="sm" variant="outline" onClick={() => setSelected(row)}>
                     {row.stage === 'confirmed' ? 'Edit' : 'Review'}
                   </Button>}
-                  {(row.stage === 'failed' || row.stage === 'processing') &&
+                  {!/\.csv$/i.test(row.fileName) && (row.stage === 'failed' || row.stage === 'processing') &&
                     <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={() => changeUpload(row, 'retry')}>Retry</Button>}
                   <a className="rounded-md px-2 py-2 text-sm underline" href={'/api/workspace/invoices/' + row.id + '/document'} download>Download</a>
                   <Button size="sm" variant="ghost" disabled={Boolean(busy)} onClick={() => changeUpload(row, 'delete')}>Delete</Button>

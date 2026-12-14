@@ -6,6 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(value: number, currency = 'USD'): string {
+  if (currency === 'XXX') return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,

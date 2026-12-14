@@ -23,7 +23,8 @@ export interface Upload extends Omit<Draft, 'total' | 'vendor' | 'invoiceDate' |
   id: string;
   fileName: string;
   createdAt: string;
-  stage: 'processing' | 'review' | 'failed' | 'confirmed';
+  stage: 'processing' | 'review' | 'failed' | 'confirmed' | 'imported';
+  _count?: { imported: number };
   extracted: Partial<Draft> | null;
   invoiceNo: string | null;
   invoiceDate: string | null;
@@ -42,6 +43,10 @@ export interface Filters {
 }
 
 export interface InvoiceRow {
+  product: string | null;
+  quantity: string | null;
+  city: string | null;
+  importId: string | null;
   id: string;
   invoiceNo: string;
   invoiceDate: string;

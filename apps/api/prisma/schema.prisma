@@ -126,6 +126,14 @@ model WorkspaceInvoice {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
+  importId   String?
+  source     WorkspaceInvoice?  @relation("CsvRows", fields: [importId], references: [id], onDelete: Cascade)
+  imported   WorkspaceInvoice[] @relation("CsvRows")
+  product    String?
+  quantity   Decimal?           @db.Decimal(14, 3)
+  city       String?
+
+  @@index([importId])
   @@unique([userId, fileHash])
   @@index([userId, stage, currency, invoiceDate])
 }

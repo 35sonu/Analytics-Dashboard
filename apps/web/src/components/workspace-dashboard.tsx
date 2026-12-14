@@ -77,6 +77,9 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
   const vendors = new Map<string, { id: string; name: string; total: number; invoiceCount: number }>();
   const categories = new Map<string, number>();
   const weeks = new Map<string, number>();
+  const products = new Map<string, { id: string; name: string; total: number; invoiceCount: number }>();
+  const cities = new Map<string, number>();
+  let units = 0;
   let total = 0;
   let overdue = 0;
   for (const row of rows) {
@@ -88,7 +91,15 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
     const vendor = vendors.get(row.vendor) || { id: row.vendor, name: row.vendor, total: 0, invoiceCount: 0 };
     vendor.total += cents;
     vendor.invoiceCount += 1;
-    vendors.set(row.vendor, vendor);
+    if (row.vendor !== 'Unspecified') vendors.set(row.vendor, vendor);
+    if (row.product) {
+      const product = products.get(row.product) || { id: row.product, name: 'Product ' + row.product, total: 0, invoiceCount: 0 };
+      product.total += cents;
+      product.invoiceCount += 1;
+      products.set(row.product, product);
+    }
+    if (row.city) cities.set(row.city, (cities.get(row.city) || 0) + cents);
+    units += Number(row.quantity || 0);
     categories.set(row.category, (categories.get(row.category) || 0) + cents);
     total += cents;
     const due = row.dueDate?.slice(0, 10);
@@ -103,7 +114,10 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
     }
   }
   const pages = Math.max(1, Math.ceil(rows.length / 10));
+  const currencyLabel = (code: string) => code === 'XXX' ? 'Unspecified currency' : code;
   const money = (cents: number) => formatCurrency(cents / 100, currency);
+  const hasProducts = rows.some(row => row.product || row.quantity != null);
+  const hasCities = cities.size > 0;
   const field = (name: keyof Filters, value: string) => setFilters((previous) => ({ ...previous, [name]: value || undefined }));
 
   return (
@@ -119,7 +133,7 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
               <select className={selector} value={filters.currency || ''} onChange={(event) => field('currency', event.target.value)}>
                 <option value="">Default currency</option>
                 {[...new Set([...(data?.currencies || []), ...(filters.currency ? [filters.currency] : [])])].map((code) =>
-                  <option key={code}>{code}</option>)}
+                  <option key={code} value={code}>{currencyLabel(code)}</option>)}
               </select>
             </label>
             <label className="grid text-sm">From<Input type="date" value={filters.from || ''} onChange={(event) => field('from', event.target.value)} /></label>
@@ -156,11 +170,12 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
       {!data && !error && <p role="status">Loading dashboard…</p>}
       {data && (
         <>
-          <p className="text-sm text-muted-foreground">Showing amounts in {currency}.</p>
+          <p className="text-sm text-muted-foreground">{currency === 'XXX' ? 'Currency was unspecified in the CSV.' : 'Showing amounts in ' + currency + '.'}</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               ['Total spend', money(total)],
-              ['Confirmed invoices', rows.length],
+              ['Invoice rows', rows.length.toLocaleString()],
+              ...(hasProducts ? [['Units', units.toLocaleString()]] : []),
               ['Overdue invoices', overdue],
               ['Upcoming payments', money([...weeks.values()].reduce((sum, value) => sum + value, 0))],
             ].map(([label, value]) => (
@@ -174,12 +189,12 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
                 <InvoiceTrendsChart currency={currency} data={Object.values(months).sort((a, b) => a.month.localeCompare(b.month))
                   .map((row) => ({ ...row, total: row.total / 100 }))} />
               </CardContent></Card>
-              <Card><CardHeader><CardTitle>Vendor spend</CardTitle></CardHeader><CardContent>
-                <VendorSpendChart currency={currency} data={[...vendors.values()].sort((a, b) => b.total - a.total).slice(0, 10)
+              <Card><CardHeader><CardTitle>{products.size ? 'Top products by amount' : 'Vendor spend'}</CardTitle></CardHeader><CardContent>
+                <VendorSpendChart currency={currency} data={[...(products.size ? products : vendors).values()].sort((a, b) => b.total - a.total).slice(0, 10)
                   .map((row) => ({ ...row, total: row.total / 100 }))} />
               </CardContent></Card>
-              <Card><CardHeader><CardTitle>Spend by category</CardTitle></CardHeader><CardContent>
-                <CategorySpendChart currency={currency} data={[...categories].map(([category, total]) => ({ category, total: total / 100 }))} />
+              <Card><CardHeader><CardTitle>{hasCities ? 'Top cities by amount' : 'Spend by category'}</CardTitle></CardHeader><CardContent>
+                <CategorySpendChart currency={currency} data={[...(hasCities ? cities : categories)].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([category, total]) => ({ category, total: total / 100 }))} />
               </CardContent></Card>
               <Card><CardHeader><CardTitle>Upcoming payments</CardTitle></CardHeader><CardContent>
                 {weeks.size > 0 ? <CashOutflowChart currency={currency} data={[...weeks].sort(([a], [b]) => a.localeCompare(b))
@@ -190,14 +205,16 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
           <Card><CardHeader><CardTitle>Confirmed invoices</CardTitle></CardHeader><CardContent className="space-y-3">
             {rows.length === 0 ? <p>No confirmed invoices match this view.</p> : (
               <Table>
-                <TableHeader><TableRow>{['Invoice', 'Vendor', 'Date', 'Due date', 'Total', 'Status'].map((label) =>
+                <TableHeader><TableRow>{['Invoice', 'Vendor', ...(hasProducts ? ['Product', 'Quantity'] : []), ...(hasCities ? ['City'] : []), 'Date', 'Due date', 'Total', 'Status'].map((label) =>
                   <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>{rows.slice((page - 1) * 10, page * 10).map((row) => (
                   <TableRow key={row.id}>
                     <TableCell>{row.invoiceNo}</TableCell><TableCell>{row.vendor}</TableCell>
+                    {hasProducts && <><TableCell>{row.product || "-"}</TableCell><TableCell>{row.quantity || "-"}</TableCell></>}
+                    {hasCities && <TableCell>{row.city || "-"}</TableCell>}
                     <TableCell>{row.invoiceDate.slice(0, 10)}</TableCell><TableCell>{row.dueDate?.slice(0, 10) || '—'}</TableCell>
                     <TableCell>{formatCurrency(Number(row.total), currency)}</TableCell>
-                    <TableCell>{row.paid ? 'Paid' : row.dueDate && row.dueDate.slice(0, 10) < today ? 'Overdue' : 'Pending'}</TableCell>
+                    <TableCell>{row.paid ? 'Paid' : row.dueDate && row.dueDate.slice(0, 10) < today ? 'Overdue' : row.importId && !row.dueDate ? 'Unspecified' : 'Pending'}</TableCell>
                   </TableRow>
                 ))}</TableBody>
               </Table>

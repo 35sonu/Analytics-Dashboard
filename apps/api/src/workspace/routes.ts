@@ -4,12 +4,14 @@ import { z } from 'zod';
 import { prisma } from '../index';
 import { handle, hash, requireUser, workspaceAuth, workspaceOrigin } from './auth';
 import { documentType, extractInvoice } from './extract';
+import { parseCsvImport } from './csv';
 
 export const workspace = Router();
 const metadata = {
   id: true, fileName: true, mediaType: true, stage: true, createdAt: true, extracted: true,
   invoiceNo: true, vendor: true, invoiceDate: true, dueDate: true, currency: true,
   subtotal: true, tax: true, total: true, lineItems: true, category: true, paid: true,
+  _count: { select: { imported: true } },
 } satisfies Prisma.WorkspaceInvoiceSelect;
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
@@ -30,7 +32,7 @@ const invoiceSchema = z.object({
   category: field(80), paid: z.boolean(), acceptDuplicate: z.boolean().optional(),
 });
 const filterSchema = z.object({
-  currency: currency.optional(), from: date.optional(), to: date.optional(), vendor: field(120).optional(),
+  currency: z.union([currency, z.literal('XXX')]).optional(), from: date.optional(), to: date.optional(), vendor: field(120).optional(),
   status: z.enum(['paid', 'pending', 'overdue', 'unpaid']).optional(),
 }).refine((filters) => !filters.from || !filters.to || filters.from <= filters.to);
 
@@ -62,10 +64,34 @@ workspace.use(workspaceAuth);
 workspace.use(requireUser);
 workspace.get('/invoices', handle(async (_req, res) => {
   const invoices = await prisma.workspaceInvoice.findMany({
-    where: { userId: res.locals.userId }, select: metadata, orderBy: { createdAt: 'desc' },
+    where: { userId: res.locals.userId, importId: null }, select: metadata, orderBy: { createdAt: 'desc' },
   });
   res.json(invoices);
 }));
+
+async function importCsv(userId: string, fileName: string, bytes: Buffer) {
+  const parsed = parseCsvImport(bytes);
+  if ('error' in parsed) return parsed;
+  const fileHash = hash(bytes);
+  return prisma.$transaction(async tx => {
+    const existing = await tx.workspaceInvoice.findUnique({
+      where: { userId_fileHash: { userId, fileHash } },
+      select: { id: true, stage: true, _count: { select: { imported: true } } },
+    });
+    if (existing?.stage === 'imported') return { id: existing.id, stage: 'imported', importedCount: existing._count.imported };
+    const parent = existing
+      ? await tx.workspaceInvoice.update({ where: { id: existing.id }, data: { stage: 'imported', extracted: Prisma.DbNull }, select: { id: true } })
+      : await tx.workspaceInvoice.create({ data: { userId, fileName, fileHash, mediaType: 'text/csv', content: bytes, stage: 'imported' }, select: { id: true } });
+    const rows = parsed.rows.map((row, index) => ({
+      ...row, userId, importId: parent.id, fileName, fileHash: hash(fileHash + ':' + index),
+      mediaType: 'text/csv', content: Buffer.alloc(0), stage: 'confirmed',
+    }));
+    for (let start = 0; start < rows.length; start += 500) {
+      await tx.workspaceInvoice.createMany({ data: rows.slice(start, start + 500) });
+    }
+    return { id: parent.id, stage: 'imported', importedCount: rows.length };
+  }, { isolationLevel: 'Serializable', timeout: 60000 });
+}
 
 workspace.post('/invoices', express.raw({ type: 'application/octet-stream', limit: '4mb' }), handle(async (req, res) => {
   if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Choose a CSV, PDF, JPG, or PNG file.' });
@@ -75,9 +101,21 @@ workspace.post('/invoices', express.raw({ type: 'application/octet-stream', limi
   } catch {
     return res.status(400).json({ error: 'The file name is invalid.' });
   }
+  const userId: string = res.locals.userId;
+  if (/\.csv$/i.test(fileName)) {
+    try {
+      const result = await importCsv(userId, fileName, req.body);
+      if ('error' in result) return res.status(422).json(result);
+      return res.status(201).json(result);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
+        return res.status(409).json({ error: 'This file is being imported. Try the upload again.' });
+      }
+      throw error;
+    }
+  }
   const mediaType = documentType(req.body, fileName);
   if (!mediaType) return res.status(415).json({ error: 'Choose a UTF-8 CSV, PDF, JPG, or PNG file.' });
-  const userId: string = res.locals.userId;
   if (activeExtractions >= 3) return res.status(503).json({ error: 'Document processing is busy. Try again shortly.' });
   let id: string;
   try {
@@ -128,7 +166,7 @@ workspace.put('/invoices/:id', handle(async (req, res) => {
   try {
     const result = await prisma.$transaction(async (tx) => {
       const upload = await tx.workspaceInvoice.findFirst({
-        where: { id: req.params.id, userId, stage: { not: 'processing' } }, select: { id: true },
+        where: { id: req.params.id, userId, importId: null, stage: { in: ['review', 'failed', 'confirmed'] } }, select: { id: true },
       });
       if (!upload) return 404;
       if (!acceptDuplicate && await tx.workspaceInvoice.findFirst({
@@ -179,7 +217,7 @@ workspace.get('/dashboard', handle(async (req, res) => {
     prisma.workspaceInvoice.findMany({
       where: invoiceWhere(userId, filters.data),
       select: { id: true, invoiceNo: true, vendor: true, invoiceDate: true, dueDate: true, currency: true,
-        total: true, paid: true, category: true }, orderBy: [{ invoiceDate: 'desc' }, { id: 'asc' }],
+        total: true, paid: true, category: true, product: true, quantity: true, city: true, importId: true }, orderBy: [{ invoiceDate: 'desc' }, { id: 'asc' }],
     }),
     prisma.workspaceInvoice.findMany({
       where: { userId, stage: 'confirmed' }, distinct: ['currency'], select: { currency: true }, orderBy: { currency: 'asc' },
@@ -205,17 +243,20 @@ workspace.delete('/views/:id', handle(async (req, res) => {
   res.sendStatus(result.count ? 204 : 404);
 }));
 
+const describeAmount = (currency: string | null, amount: string) =>
+  currency === 'XXX' || !currency ? amount + ' (currency unspecified)' : currency + ' ' + amount;
+
 workspace.post('/chat', handle(async (req, res) => {
   const parsed = z.object({ question: field(300), vendor: field(120).optional() }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Enter a question of up to 300 characters.' });
   const userId: string = res.locals.userId;
   const query = parsed.data.question.toLowerCase();
   const spend = /\b(spend|spent|total|amount)\b/.test(query);
-  const ranked = /\b(top|highest|largest)\b/.test(query) && /\bvendors?\b/.test(query);
+  const ranked = /\b(top|highest|largest|most)\b/.test(query) && /\b(vendors?|products?|items?|cit(y|ies))\b/.test(query);
   const count = /\b(how many|count|number of)\b/.test(query);
   const list = /\b(show|list|which)\b/.test(query);
   const clarify = (answer: string) => res.json({ answer, evidence: [] });
-  if (!(spend || ranked || count || list) || !/\b(invoice[s]?|vendor[s]?|spend|spent|overdue)\b/.test(query)) {
+  if (!(spend || ranked || count || list) || !/\b(invoices?|vendors?|spend|spent|overdue|rows?|records?|products?|items?|units?|quantity|qty|cit(y|ies)|amount|data)\b/.test(query)) {
     return clarify('Try asking for total spend, overdue invoices, invoice counts, or top vendors.');
   }
   const filters: Filters = {};
@@ -237,13 +278,34 @@ workspace.post('/chat', handle(async (req, res) => {
   const mentioned = availableVendors.map((row) => row.vendor).filter((name): name is string =>
     Boolean(name && query.includes(name.toLowerCase()))).sort((a, b) => b.length - a.length);
   filters.vendor = mentioned[0] || parsed.data.vendor;
-  if (!filters.vendor && /\b(this vendor|that vendor|with|for vendor|by vendor named)\b/.test(query)) {
+  if (!filters.vendor && /\b(this vendor|that vendor|for vendor|by vendor named)\b/.test(query)) {
     return clarify('Which vendor do you mean? Include its full name in your question.');
   }
   if (mentioned.some((name) => !mentioned[0].toLowerCase().includes(name.toLowerCase()))) {
     return clarify('I found multiple vendors. Which single vendor should I look up?');
   }
   const where = invoiceWhere(userId, filters);
+  const productQuestion = /\b(products?|items?|units?|quantity|qty)\b/.test(query);
+  const cityQuestion = /\bcit(y|ies)\b/.test(query);
+  const groupKey = productQuestion && ranked ? "product" : cityQuestion ? "city" : undefined;
+  if (productQuestion || cityQuestion) {
+    const product = query.match(/\bproduct(?: id)?\s*#?\s*(\d+)\b/)?.[1];
+    if (product) where.product = product;
+    if (groupKey) {
+      const groups = await prisma.workspaceInvoice.groupBy({
+        by: [groupKey, 'currency'], where: { ...where, [groupKey]: { not: null } },
+        _sum: { total: true, quantity: true },
+        orderBy: { _sum: /\b(units?|quantity|qty)\b/.test(query) ? { quantity: "desc" } : { total: "desc" } },
+      });
+      return clarify(groups.slice(0, 10).map(row => (groupKey === "product" ? "Product " : "") +
+        row[groupKey] + ": " + describeAmount(row.currency, row._sum.total?.toFixed(2) || "0.00") +
+        (row._sum.quantity === null ? "" : " across " + row._sum.quantity + " units")).join("\n") || "No matching data has that field.");
+    }
+    if (/\b(units?|quantity|qty)\b/.test(query)) {
+      const sum = await prisma.workspaceInvoice.aggregate({ where, _sum: { quantity: true } });
+      return clarify(sum._sum.quantity === null ? "No matching rows have a quantity." : sum._sum.quantity + " units.");
+    }
+  }
   const [totalMatches, evidence] = await Promise.all([
     prisma.workspaceInvoice.count({ where }),
     prisma.workspaceInvoice.findMany({ where, take: 10, orderBy: [{ invoiceDate: 'desc' }, { id: 'asc' }],
@@ -265,7 +327,7 @@ workspace.post('/chat', handle(async (req, res) => {
     for (const group of groups) {
       if (!group.currency) continue;
       const list = buckets.get(group.currency) || [];
-      if (list.length < Math.max(1, limit)) list.push((ranked ? group.vendor + ': ' : '') + group.currency + ' ' + (group._sum.total?.toFixed(2) || '0.00'));
+      if (list.length < Math.max(1, limit)) list.push((ranked ? group.vendor + ': ' : '') + describeAmount(group.currency, group._sum.total?.toFixed(2) || '0.00'));
       buckets.set(group.currency, list);
     }
     answer = [...buckets.values()].flat().join('\n');

@@ -5,12 +5,13 @@ import type { CategorySpend } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 
 interface Props {
+  currency?: string;
   data: CategorySpend[];
 }
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
-export function CategorySpendChart({ data }: Props) {
+export function CategorySpendChart({ data, currency }: Props) {
   const chartData = data.map((item, index) => ({
     name: item.category || 'Uncategorized',
     value: item.total,
@@ -34,7 +35,7 @@ export function CategorySpendChart({ data }: Props) {
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>
-        <Tooltip formatter={(value: any) => formatCurrency(value)} />
+        <Tooltip formatter={(value: any) => formatCurrency(value, currency)} />
         <Legend />
       </PieChart>
     </ResponsiveContainer>

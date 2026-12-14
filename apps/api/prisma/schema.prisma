@@ -82,3 +82,60 @@ model Payment {
   @@index([invoiceId])
   @@index([paymentDate])
 }
+
+model WorkspaceUser {
+  id        String             @id @default(cuid())
+  email     String             @unique
+  password  String
+  sessions  WorkspaceSession[]
+  invoices  WorkspaceInvoice[]
+  views     WorkspaceView[]
+}
+
+model WorkspaceSession {
+  tokenHash String        @id
+  userId    String
+  expiresAt DateTime
+  user      WorkspaceUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WorkspaceInvoice {
+  id          String        @id @default(cuid())
+  userId      String
+  user        WorkspaceUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  mediaType   String
+  fileHash    String
+  content     Bytes
+  stage       String        @default("processing")
+  extracted   Json?
+  invoiceNo   String?
+  vendor      String?
+  invoiceDate DateTime?     @db.Date
+  dueDate     DateTime?     @db.Date
+  currency    String?
+  subtotal    Decimal?      @db.Decimal(14, 2)
+  tax         Decimal?      @db.Decimal(14, 2)
+  total       Decimal?      @db.Decimal(14, 2)
+  lineItems   Json?
+  category    String?
+  paid        Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([userId, fileHash])
+  @@index([userId, stage, currency, invoiceDate])
+}
+
+model WorkspaceView {
+  id       String        @id @default(cuid())
+  userId   String
+  user     WorkspaceUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name     String
+  filters  Json
+
+  @@unique([userId, name])
+}

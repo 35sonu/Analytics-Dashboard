@@ -5,10 +5,11 @@ import type { InvoiceTrend } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 
 interface Props {
+  currency?: string;
   data: InvoiceTrend[];
 }
 
-export function InvoiceTrendsChart({ data }: Props) {
+export function InvoiceTrendsChart({ data, currency }: Props) {
   const chartData = data.map((item) => ({
     month: new Date(item.month + '-01').toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
     count: item.count,
@@ -24,7 +25,7 @@ export function InvoiceTrendsChart({ data }: Props) {
         <YAxis yAxisId="right" orientation="right" />
         <Tooltip
           formatter={(value, name) =>
-            name === 'Total Value' && typeof value === 'number' ? formatCurrency(value) : value
+            name === 'Total Value' && typeof value === 'number' ? formatCurrency(value, currency) : value
           }
         />
         <Legend />

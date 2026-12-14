@@ -1,5 +1,46 @@
 # Deployment Guide
 
+## Private invoice workspace
+
+Use a dedicated PostgreSQL database. It holds account credentials as salted
+password hashes, sessions, view settings, and private document bytes. Deleting
+an upload removes the document and its invoice in the same database operation.
+There is no public bucket or document URL.
+
+For local development, install Node 22 and PostgreSQL. Add Poppler
+(`pdftotext`, `pdftoppm`) and Tesseract with English language data to the API
+process's PATH for local extraction. Without the tools, upload and manual
+review still work. Only local extraction runs. Digital PDF extraction reads
+up to ten pages and scanned PDF OCR reads up to three pages.
+
+1. Run `npm ci` at the repository root. Set `DATABASE_URL` to the dedicated
+   database, `WORKSPACE_MODE=true`, and `WORKSPACE_ORIGIN=http://localhost:3000`.
+   Run `npm run db:push -w api`, `npm run build -w api`, and
+   `npm run start -w api`. The API defaults to port 3001.
+2. In a second terminal, set `NEXT_PUBLIC_WORKSPACE_MODE=true` and
+   `WORKSPACE_API_URL=http://localhost:3001`, then run `npm run dev -w web`.
+   Open `http://localhost:3000` and create an account. Keep static/demo flags
+   unset for the private frontend.
+
+For HTTPS hosting, create a private-workspace PostgreSQL database on Neon
+and deploy a Docker web service on Render from the repository root using
+`apps/api/Dockerfile.workspace`. Set the database URL with SSL as the service's
+`DATABASE_URL`. Set `WORKSPACE_ORIGIN` to the exact HTTPS origin of the frontend,
+and configure `/health` as the health check. The image includes Poppler and
+Tesseract, and applies non-destructive schema updates at startup.
+
+Create a separate Vercel Next.js project using `apps/web` as its root. Use
+Node.js 22 and include files outside the root directory for the workspace
+lockfile. Set `NEXT_PUBLIC_WORKSPACE_MODE=true` and `WORKSPACE_API_URL` to
+the Render API's HTTPS origin. The Next.js rewrite keeps browser requests
+and the HTTP-only session cookie on the frontend origin. Configure the same
+exact frontend origin in the API before testing sign-in.
+
+This workspace supports local accounts and has no email verification or
+self-service password reset. Review backup and recovery settings before using
+it with real business documents. The public GitHub Pages preview continues
+to use synthetic data. Its deployment steps are below.
+
 ## GitHub Pages
 
 The public GitHub Pages build uses the existing Next.js dashboard and a

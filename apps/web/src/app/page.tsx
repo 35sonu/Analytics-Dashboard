@@ -1,9 +1,10 @@
 import { Dashboard } from '@/components/dashboard';
+import { Workspace } from '@/components/workspace';
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-gray-50">
-      <Dashboard />
+      {process.env.NEXT_PUBLIC_WORKSPACE_MODE === 'true' ? <Workspace /> : <Dashboard />}
     </main>
   );
 }

@@ -7,6 +7,8 @@ A production-grade full-stack invoice analytics platform that transforms raw dat
 - **Live demo**: https://35sonu.github.io/Analytics-Dashboard/
 - **GitHub**: https://github.com/35sonu/Analytics-Dashboard
 
+The [private workspace setup](./DEPLOYMENT.md#private-invoice-workspace) covers sign-in, invoice uploads, saved dashboard views, and chat over your own data.
+
 ## ✨ Screenshots
 
 ### 📈 Dashboard Overview

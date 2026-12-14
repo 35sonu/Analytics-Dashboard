@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.next
+**/dist
+**/out
+**/.env*
+**/.demo-postgres
+**/.npm-demo-cache
+data
+screenshots

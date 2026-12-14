@@ -1,13 +1,17 @@
-# 📊 AI-Powered Analytics Dashboard
+# Invoice Platform
 
-A production-grade full-stack invoice analytics platform that transforms raw data into actionable insights using AI technology.
+[Open Invoice Platform](https://analytics-private-workspace-35sonu.vercel.app)
 
-## 🚀 Live Demo
+Invoice Platform is a public invoice analytics workspace. Open the dashboard without signing in and choose a data source:
 
-- **Live demo**: https://35sonu.github.io/Analytics-Dashboard/
-- **GitHub**: https://github.com/35sonu/Analytics-Dashboard
+- **Sample data** opens a 10,000-row dataset you can explore, download as CSV, or use in Chat with Data.
+- **My data** lets you upload your own CSV. The import opens the dashboard and makes the same rows available in chat. Your uploads stay in your browser workspace.
 
-The [private workspace setup](./DEPLOYMENT.md#private-invoice-workspace) covers sign-in, invoice uploads, saved dashboard views, and chat over your own data.
+Try asking "What is the total amount?" or "What are the top products by amount?"
+
+The live workspace uses Next.js on Vercel, an Express API on Render, and PostgreSQL on Neon. See the [deployment guide](./DEPLOYMENT.md#invoice-workspace) for setup instructions.
+
+The rest of this README documents the original dashboard. Its [static preview](https://35sonu.github.io/Analytics-Dashboard/) uses a separate demo dataset.
 
 ## ✨ Screenshots
 

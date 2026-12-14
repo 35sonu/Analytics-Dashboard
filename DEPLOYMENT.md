@@ -35,7 +35,7 @@ the Render API's HTTPS origin. The Next.js rewrite keeps browser requests
 and the HTTP-only session cookie on the frontend origin. Configure the same
 exact frontend origin in the API before testing uploads.
 
-The dashboard opens without sign-in. A browser cookie restores the same workspace on that browser. Clearing the cookie starts a fresh workspace. CSV uploads populate the dashboard and chat immediately. They support multi-row invoice datasets and the two-column field/value layout. CSV dates accept ISO or day/month/year, and amounts without an ISO currency are shown as unspecified. The public GitHub Pages preview continues
+The dashboard opens without sign-in. A browser cookie restores the same workspace on that browser. Clearing the cookie starts a fresh workspace. CSV uploads populate the dashboard and chat immediately. They support multi-row invoice datasets and the two-column field/value layout. CSV dates accept ISO or day/month/year, and amounts without an ISO currency are shown as unspecified. The sample dataset is bundled with the API and read through a shared sample workspace. Visitors can switch between sample analytics and their own uploads. The public GitHub Pages preview continues
 to use synthetic data. Its deployment steps are below.
 
 ## GitHub Pages

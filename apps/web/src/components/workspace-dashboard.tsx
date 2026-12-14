@@ -1,5 +1,6 @@
 'use client';
 
+import { Activity, CircleDollarSign, Layers3, Package, FileText } from "lucide-react";
 import { useEffect, useState, type FormEvent } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
@@ -14,7 +15,7 @@ import { jsonRequest, workspaceRequest, type DashboardData, type Filters, type S
 
 const selector = 'h-10 rounded-md border border-input bg-background px-3 text-sm';
 
-export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
+export function WorkspaceDashboard({ onUpload, onSample, sample }: { onUpload: () => void; onSample: () => void; sample: boolean }) {
   const [data, setData] = useState<DashboardData>();
   const [filters, setFilters] = useState<Filters>({});
   const [active, setActive] = useState<Filters>({});
@@ -29,14 +30,14 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
   }, []);
   useEffect(() => {
     const request = new AbortController();
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(sample ? { dataset: "sample" } : undefined);
     for (const [key, value] of Object.entries(active)) if (value) params.set(key, value);
     setData(undefined);
     workspaceRequest<DashboardData>('/dashboard?' + params, { signal: request.signal }).then(setData).catch((error) => {
       if (!request.signal.aborted) setError(error.message);
     });
     return () => request.abort();
-  }, [active]);
+  }, [active, sample]);
 
   function apply(next: Filters) {
     setFilters(next);
@@ -123,9 +124,21 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Dashboard</h2>
-        <Button onClick={onUpload}>Upload Invoice</Button>
+        <h2 className="text-3xl font-semibold tracking-tight">{sample ? "Sample dashboard" : "Invoice dashboard"}</h2>
+        <Button onClick={onUpload}>Upload CSV</Button>
       </header>
+      {!sample && data?.rows.length === 0 && !Object.values(active).some(Boolean) && (
+        <Card className="border-slate-800 bg-slate-900 text-white shadow-md">
+          <CardContent className="space-y-4 p-6 sm:p-8">
+            <h3 className="text-xl font-semibold">Start with a CSV</h3>
+            <p className="max-w-lg text-sm text-slate-300">Upload invoice data to see trends and ask questions, or explore the sample dataset first.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={onUpload}>Upload your CSV</Button>
+              <Button variant="outline" className="text-slate-950" onClick={onSample}>Explore sample data</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardContent className="space-y-4 p-4">
           <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); apply(filters); }}>
@@ -173,14 +186,15 @@ export function WorkspaceDashboard({ onUpload }: { onUpload: () => void }) {
           <p className="text-sm text-muted-foreground">{currency === 'XXX' ? 'Currency was unspecified in the CSV.' : 'Showing amounts in ' + currency + '.'}</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              ['Total spend', money(total)],
-              ['Invoice rows', rows.length.toLocaleString()],
-              ...(hasProducts ? [['Units', units.toLocaleString()]] : []),
-              ['Overdue invoices', overdue],
-              ['Upcoming payments', money([...weeks.values()].reduce((sum, value) => sum + value, 0))],
-            ].map(([label, value]) => (
-              <Card key={label}><CardContent className="p-5"><p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold">{value}</p></CardContent></Card>
+              { label: 'Total amount', value: money(total), Icon: CircleDollarSign },
+              { label: 'Invoice rows', value: rows.length.toLocaleString(), Icon: FileText },
+              ...(hasProducts ? [{ label: 'Units', value: units.toLocaleString(), Icon: Package }] : []),
+              { label: 'Overdue invoices', value: overdue, Icon: Activity },
+              { label: 'Upcoming payments', value: money([...weeks.values()].reduce((sum, value) => sum + value, 0)), Icon: Layers3 },
+            ].map(({ label, value, Icon }) => (
+              <Card key={label}><CardContent className="relative p-5"><p className="pr-9 text-sm font-medium text-slate-600">{label}</p>
+                <Icon className="absolute right-5 top-5 h-5 w-5 text-teal-700" aria-hidden />
+                <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{value}</p></CardContent></Card>
             ))}
           </div>
           {!!rows.length && (

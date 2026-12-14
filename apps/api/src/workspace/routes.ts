@@ -1,4 +1,6 @@
 import express, { Router } from 'express';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../index';
@@ -92,6 +94,31 @@ async function importCsv(userId: string, fileName: string, bytes: Buffer) {
     return { id: parent.id, stage: 'imported', importedCount: rows.length };
   }, { isolationLevel: 'Serializable', timeout: 60000 });
 }
+
+let sampleWorkspace: Promise<string> | undefined;
+function analyticsUser(userId: string, dataset: unknown) {
+  if (dataset !== 'sample') return userId;
+  sampleWorkspace ??= (async () => {
+    const file = await readFile(join(__dirname, '../../sample/invoices.csv'));
+    const email = 'invoice-platform-sample@system.invalid';
+    const owner = await prisma.workspaceUser.upsert({
+      where: { email }, update: {}, create: { email, password: '' }, select: { id: true },
+    });
+    const result = await importCsv(owner.id, 'sample-invoices.csv', file);
+    if ('error' in result) throw new Error(result.error);
+    return owner.id;
+  })().catch(error => {
+    sampleWorkspace = undefined;
+    throw error;
+  });
+  return sampleWorkspace;
+}
+
+workspace.get('/sample.csv', (_req, res, next) => {
+  res.download(join(__dirname, '../../sample/invoices.csv'), 'sample-invoices.csv', (error) => {
+    if (error) next(error);
+  });
+});
 
 workspace.post('/invoices', express.raw({ type: 'application/octet-stream', limit: '4mb' }), handle(async (req, res) => {
   if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Choose a CSV, PDF, JPG, or PNG file.' });
@@ -212,7 +239,7 @@ function invoiceWhere(userId: string, filters: Filters): Prisma.WorkspaceInvoice
 workspace.get('/dashboard', handle(async (req, res) => {
   const filters = filterSchema.safeParse(req.query);
   if (!filters.success) return res.status(400).json({ error: 'Check the dashboard filters.' });
-  const userId: string = res.locals.userId;
+  const userId: string = await analyticsUser(res.locals.userId, req.query.dataset);
   const [rows, currencies] = await Promise.all([
     prisma.workspaceInvoice.findMany({
       where: invoiceWhere(userId, filters.data),

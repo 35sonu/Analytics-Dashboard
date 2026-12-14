@@ -5,8 +5,8 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Analytics Dashboard',
-  description: 'Interactive Analytics Dashboard with AI-powered data insights',
+  title: 'Invoice Platform',
+  description: 'Explore invoice analytics, import CSV files, and ask questions about your data.',
 };
 
 export default function RootLayout({

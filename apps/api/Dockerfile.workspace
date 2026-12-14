@@ -11,6 +11,7 @@ COPY apps/web/package.json ./apps/web/package.json
 RUN npm ci --workspace api --include=dev --no-audit --no-fund
 COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api/src ./apps/api/src
+COPY apps/api/sample ./apps/api/sample
 COPY apps/api/tsconfig.json ./apps/api/tsconfig.json
 RUN npm run build -w api
 

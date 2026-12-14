@@ -84,10 +84,11 @@ export function WorkspaceUploads({ onImport }: { onImport: (count: number) => vo
 
   return (
     <div className="space-y-5">
+      <h2 className="text-3xl font-semibold tracking-tight">Import invoices</h2>
       <Card>
-        <CardHeader><CardTitle>Upload Invoice</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Upload a file</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
+          <form onSubmit={upload} className="flex flex-wrap items-end gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
             <label className="min-w-0 flex-1 text-sm">Invoice file (CSV, PDF, JPG, PNG, up to 4 MB)
               <Input type="file" name="invoice" accept=".csv,.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,text/csv" required />
             </label>
